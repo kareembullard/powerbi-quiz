@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&amp;family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <meta charset="utf-8"/>
+  <title>
+   Power BI Quiz - Start
+  </title>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  
+  
+  
+  
+ </head>
+ <body>
+  <div class="section-content">
+   <h1>
+    🚀 Power BI Renewal Rumble! 🚀
+   </h1>
+   {% with messages = get_flashed_messages() %}
+          {% if messages %}
+   <ul class="flash-messages">
+    {% for message in messages %}
+    <li>
+     {{ message }}
+    </li>
+    {% endfor %}
+   </ul>
+   {% endif %}
+        {% endwith %}
+        {% if session.get('error') %}
+   <div class="error-message">
+    {{ session.get('error') }}
+   </div>
+   {% endif %}
+   <p>
+    Ready to test your knowledge?
+   </p>
+   <form action="{{ url_for('question') }}" method="get">
+    <button type="submit">
+     Start Quiz!
+    </button>
+   </form>
+  </div>
+ </body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&amp;family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <meta charset="utf-8"/>
+  <title>
+   Power BI Quiz - Results
+  </title>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  
+  
+  
+  
+ </head>
+ <body>
+  <div class="section-content">
+   <h1>
+    🎉 Quiz Complete! 🎉
+   </h1>
+   <h2>
+    Your final score is: {{ score }} out of {{ total }}
+   </h2>
+   {% set percentage = (score / total * 100) if total &gt; 0 else 0 %}
+   <p class="percentage">
+    That's {{ "%.2f"|format(percentage) }}%!
+   </p>
+   {# Format percentage #}
+
+         {% if percentage &gt;= 80 %}
+   <p>
+    Excellent work! You're looking sharp for that renewal! 💪
+   </p>
+   {% elif percentage &gt;= 60 %}
+   <p>
+    Good job! Keep reviewing those concepts. 👍
+   </p>
+   {% else %}
+   <p>
+    Keep studying! Focus on the areas you missed. You can do it! 📚
+   </p>
+   {% endif %}
+   <a href="{{ url_for('start') }}">
+    Play Again?
+   </a>
+  </div>
+ </body>
+</html>

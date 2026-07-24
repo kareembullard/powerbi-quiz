@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800&amp;family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+  <meta charset="utf-8"/>
+  <title>
+   Power BI Quiz - Question {{ q_number }}
+  </title>
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+  
+  
+  
+  
+ </head>
+ <body>
+  <div class="section-content">
+   <div class="quiz-header">
+    <span>
+     Question {{ q_number }} of {{ total_questions }}
+    </span>
+    <span>
+     Score: {{ score }}
+    </span>
+   </div>
+   {% if feedback %}
+   <div class="feedback {{ 'correct' if feedback.correct else 'incorrect' }}">
+    {% if feedback.correct %}
+                    ✅ Correct!
+                {% else %}
+                    ❌ Incorrect.
+                    {% if feedback.user_answer %}
+                        You answered: {{ feedback.user_answer }}.
+                    {% else %}
+                        You didn't select an answer.
+                    {% endif %}
+                     Correct answer was {{ feedback.correct_key }}: {{ feedback.correct_text }}
+                {% endif %}
+   </div>
+   {% endif %}
+   <h2>
+    {{ question.question | safe }}
+   </h2>
+   {# Use safe filter if question contains HTML like
+   <i>
+    #}
+    <form action="{{ url_for('answer') }}" class="options-form" method="post">
+     {% for key, option_text in question.options.items() %}
+     <button class="option-button" name="answer" type="submit" value="{{ key }}">
+      <span class="option-key">
+       {{ key }}
+      </span>
+      {{ option_text }}
+     </button>
+     {% endfor %}
+    </form>
+    {# Basic Timer Display (doesn't enforce limit yet) #}
+        {#
+    <div class="timer">
+     Time Limit: {{ question.time_limit }} seconds
+    </div>
+    #}
+   </i>
+  </div>
+ </body>
+</html>

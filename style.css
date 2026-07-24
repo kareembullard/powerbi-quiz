@@ -1,0 +1,115 @@
+/*
+ * Converted to ProjectSuite CSS Architecture
+ * Date: 2025-11-29 04:36:35
+ * Bootstrap/utility classes mapped to ProjectSuite equivalents
+ * Original backed up to: ./asset_backups
+ */
+
+body {
+    font-family: sans-serif;
+    background-color: #f4f4f4;
+    color: #333;
+    line-height: 1.6;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 90vh;
+}
+
+.section-content {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    width: 90%;
+    max-width: 600px;
+    text-align: center;
+}
+
+h1, h2 {
+    color: #5e35b1; /* Purple tone */
+    margin-bottom: 15px;
+}
+
+.quiz-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9em;
+    color: #666;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.options-form {
+    display: grid;
+    grid-template-columns: 1fr; /* Single column */
+    gap: 15px; /* Spacing between buttons */
+    margin-top: 25px;
+}
+
+.option-button, .start-button {
+    display: block;
+    width: 100%;
+    padding: 15px 20px;
+    background-color: #7e57c2; /* Lighter Purple */
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    text-align: left; /* Align text left */
+}
+.option-button:hover, .start-button:hover {
+    background-color: #5e35b1; /* Darker Purple on hover */
+}
+
+.option-key {
+    display: inline-block;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-right: 10px;
+    font-weight: bold;
+}
+
+.start-button {
+    margin-top: 20px;
+    background-color: #43a047; /* Green */
+    text-align: center;
+}
+.start-button:hover {
+     background-color: #2e7d32; /* Darker Green */
+}
+
+.percentage {
+    font-size: 1.2em;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.feedback {
+    margin: 15px 0;
+    padding: 10px;
+    border-radius: 4px;
+    font-weight: bold;
+}
+.feedback.correct {
+    background-color: #e8f5e9; /* Light green */
+    color: #2e7d32;
+    border: 1px solid #a5d6a7;
+}
+.feedback.incorrect {
+    background-color: #ffebee; /* Light red */
+    color: #c62828;
+     border: 1px solid #ef9a9a;
+}
+
+/* Responsive adjustments if needed */
+@media (min-width: 600px) {
+    .options-form {
+         grid-template-columns: 1fr 1fr; /* Two columns on wider screens */
+    }
+}
