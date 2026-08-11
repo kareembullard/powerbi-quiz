@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power BI Renewal Rumble</title>
+<meta name="description" content="A practice quiz for Power BI certification concepts — DAX, Power Query, data modeling, and the Power BI Service.">
+<style>
+  :root {
+    --bg: #f7f8fa; --surface: #ffffff; --border: #e2e5ea; --text: #1a1d23; --text-dim: #6b7280;
+    --accent: #F2C811; --accent-text: #4a3b00; --accent-dim: #fdf3cf; --radius: 10px;
+    --success: #16a34a; --success-dim: #dcfce7; --danger: #dc2626; --danger-dim: #fee2e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1115; --surface: #181b21; --border: #2a2e37; --text: #e5e7eb; --text-dim: #9aa1ad; --accent: #F2C811; --accent-text: #241d00; --accent-dim: #3a3009; --success: #4ade80; --success-dim: #14361f; --danger: #f87171; --danger-dim: #3f1d1d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  h1 { font-size: 1.7rem; margin: 0 0 .5rem; text-align: center; }
+  .sub { color: var(--text-dim); font-size: 1rem; text-align: center; margin: 0 0 2rem; }
+  .center { text-align: center; }
+
+  .btn { padding: .75rem 1.6rem; border-radius: var(--radius); border: none; background: var(--accent); color: var(--accent-text); font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .btn:hover { filter: brightness(1.05); }
+  .btn.secondary { background: transparent; color: var(--text-dim); border: 1px solid var(--border); font-weight: 600; }
+
+  .quiz-header { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; color: var(--text-dim); margin-bottom: 1rem; }
+  .progress-track { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 1.5rem; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+
+  .question-text { font-size: 1.2rem; font-weight: 600; margin: 0 0 1.25rem; }
+  .options { display: flex; flex-direction: column; gap: .6rem; }
+  .option-button {
+    display: flex; align-items: center; gap: .7rem; text-align: left; width: 100%;
+    padding: .8rem 1rem; border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); color: var(--text); font-size: .95rem; cursor: pointer;
+  }
+  .option-button:hover:not(:disabled) { border-color: var(--accent); }
+  .option-button:disabled { cursor: default; }
+  .option-key {
+    display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem;
+    border-radius: 50%; background: var(--bg); border: 1px solid var(--border); font-weight: 700; font-size: .85rem; flex-shrink: 0;
+  }
+  .option-button.correct { border-color: var(--success); background: var(--success-dim); }
+  .option-button.correct .option-key { background: var(--success); color: #fff; border-color: var(--success); }
+  .option-button.incorrect { border-color: var(--danger); background: var(--danger-dim); }
+  .option-button.incorrect .option-key { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  .feedback-banner { margin-top: 1.1rem; padding: .7rem .9rem; border-radius: var(--radius); font-size: .9rem; font-weight: 600; display: none; }
+  .feedback-banner.correct { display: block; background: var(--success-dim); color: var(--success); }
+  .feedback-banner.incorrect { display: block; background: var(--danger-dim); color: var(--danger); }
+
+  .next-row { margin-top: 1.25rem; text-align: right; }
+
+  .score-big { font-size: 2.2rem; font-weight: 800; margin: .5rem 0; }
+  .percentage { font-size: 1.3rem; font-weight: 700; color: var(--accent-text); background: var(--accent-dim); display: inline-block; padding: .3rem 1rem; border-radius: 999px; margin: .5rem 0 1rem; }
+  .verdict { font-size: 1rem; margin-bottom: 1.5rem; }
+
+  footer { margin-top: 2.5rem; text-align: center; font-size: .78rem; color: var(--text-dim); }
+  footer a { color: var(--text-dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="view active" id="view-start">
+    <h1>🚀 Power BI Renewal Rumble! 🚀</h1>
+    <p class="sub">Ready to test your knowledge?</p>
+    <div class="center"><button class="btn" id="start-btn">Start Quiz!</button></div>
+  </div>
+
+  <div class="view" id="view-question">
+    <div class="quiz-header">
+      <span id="q-progress-label">Question 1 of 15</span>
+      <span id="q-score-label">Score: 0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options-container"></div>
+    <div class="feedback-banner" id="feedback-banner"></div>
+    <div class="next-row">
+      <button class="btn" id="next-btn" style="display:none;">Next Question →</button>
+    </div>
+  </div>
+
+  <div class="view" id="view-results">
+    <h1>🎉 Quiz Complete! 🎉</h1>
+    <div class="center">
+      <div class="score-big" id="results-score"></div>
+      <div class="percentage" id="results-percentage"></div>
+      <p class="verdict" id="results-verdict"></p>
+      <button class="btn" id="restart-btn">Play Again?</button>
+    </div>
+  </div>
+
+  <footer>
+    Source: <a href="https://github.com/kareembullard/powerbi-quiz" target="_blank" rel="noopener">powerbi-quiz</a>
+  </footer>
+</div>
+
+<script>
+// ---------------------------------------------------------------------
+// Question bank — ported 1:1 from app.py's `questions` list (15 items,
+// same text, same options, same correct answers). time_limit is kept
+// for fidelity but unused here, same as the original Flask app's own
+// "Basic web version won't enforce time limit strictly yet" note.
+// ---------------------------------------------------------------------
+const QUESTIONS = [
+  { question: "Which Power Query feature allows you to combine rows from two tables that have the same columns?", options: { A: "Merge Queries", B: "Append Queries", C: "Group By", D: "Transpose" }, correctAnswer: "B", timeLimit: 20 },
+  { question: "In data modeling, what does 'Cardinality' refer to?", options: { A: "The number of columns in a table", B: "The direction of the relationship filter", C: "The uniqueness of values in related columns (e.g., 1-to-many, many-to-many)", D: "The DAX formulas used" }, correctAnswer: "C", timeLimit: 30 },
+  { question: "Which DAX function is essential for changing the filter context within a calculation?", options: { A: "SUMX", B: "FILTER", C: "RELATED", D: "CALCULATE" }, correctAnswer: "D", timeLimit: 30 },
+  { question: "TRUE or FALSE: A calculated *column* is computed row-by-row during data refresh and stored in the model.", options: { A: "TRUE", B: "FALSE" }, correctAnswer: "A", timeLimit: 20 },
+  { question: "You need to visualize the proportion of sales contribution by product category. Which visual is generally BEST suited for this?", options: { A: "Line Chart", B: "Pie Chart or Treemap", C: "Scatter Plot", D: "Table" }, correctAnswer: "B", timeLimit: 30 },
+  { question: "What is the *newer* Power BI Desktop interaction model that lets you format visuals directly on the canvas?", options: { A: "Focus Mode", B: "Fields Pane Editing", C: "On-Object Interaction", D: "Visualization Pane V2" }, correctAnswer: "C", timeLimit: 30 },
+  { question: "You want to allow users to dynamically switch between viewing Sales by Year, Quarter, or Month in a visual using a single selection. What feature enables this?", options: { A: "Slicers with hierarchy", B: "Field Parameters", C: "Bookmarks", D: "Drillthrough" }, correctAnswer: "B", timeLimit: 40 },
+  { question: "In the Power BI Service, which workspace role has the *fewest* permissions but can still view reports and dashboards shared within the workspace?", options: { A: "Admin", B: "Member", C: "Contributor", D: "Viewer" }, correctAnswer: "D", timeLimit: 30 },
+  { question: "You've published a report. What's the primary way to bundle dashboards, reports, and datasets together for broad distribution to end-users in the Power BI Service?", options: { A: "Sharing direct links to reports", B: "Publishing a Power BI Dataset", C: "Creating and Publishing a Power BI App", D: "Emailing PBIX files" }, correctAnswer: "C", timeLimit: 40 },
+  { question: "Which DAX function family is specifically designed for calculations involving dates, like Year-to-Date (YTD) or comparing to the previous period?", options: { A: "Text Functions", B: "Logical Functions", C: "Time Intelligence Functions (e.g., TOTALYTD, SAMEPERIODLASTYEAR)", D: "Information Functions" }, correctAnswer: "C", timeLimit: 30 },
+  { question: "What Power Query operation would you use to combine columns from two tables based on a common key column (like SQL JOIN)?", options: { A: "Append Queries", B: "Merge Queries", C: "Combine Files", D: "Reference Query" }, correctAnswer: "B", timeLimit: 30 },
+  { question: "TRUE or FALSE: Sensitivity labels in Power BI help classify and protect sensitive data even when exported.", options: { A: "TRUE", B: "FALSE" }, correctAnswer: "A", timeLimit: 20 },
+  { question: "Which Power BI component is used to write DAX formulas?", options: { A: "Power Query", B: "Power BI Desktop (Model/Report View)", C: "Power BI Service", D: "Data Gateway" }, correctAnswer: "B", timeLimit: 15 },
+  { question: "The \"Key Influencers\" visual helps you understand...", options: { A: "Data lineage", B: "Refresh schedules", C: "What factors drive a specific metric or outcome", D: "User access patterns" }, correctAnswer: "C", timeLimit: 30 },
+  { question: "When optimizing a Power BI model, what is the generally recommended schema design?", options: { A: "Snowflake Schema", B: "Flat Table (One big table)", C: "Star Schema (Fact table surrounded by Dimension tables)", D: "Parent-Child Hierarchy" }, correctAnswer: "C", timeLimit: 40 },
+];
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// --- State ---
+let quizQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+
+// --- Views ---
+const views = {
+  start: document.getElementById("view-start"),
+  question: document.getElementById("view-question"),
+  results: document.getElementById("view-results"),
+};
+function showView(name) {
+  Object.values(views).forEach(v => v.classList.remove("active"));
+  views[name].classList.add("active");
+}
+
+// --- Start ---
+document.getElementById("start-btn").addEventListener("click", startQuiz);
+document.getElementById("restart-btn").addEventListener("click", startQuiz);
+
+function startQuiz() {
+  quizQuestions = shuffle(QUESTIONS);
+  currentIndex = 0;
+  score = 0;
+  showView("question");
+  renderQuestion();
+}
+
+// --- Question ---
+const progressLabel = document.getElementById("q-progress-label");
+const scoreLabel = document.getElementById("q-score-label");
+const progressFill = document.getElementById("progress-fill");
+const questionText = document.getElementById("question-text");
+const optionsContainer = document.getElementById("options-container");
+const feedbackBanner = document.getElementById("feedback-banner");
+const nextBtn = document.getElementById("next-btn");
+
+function renderQuestion() {
+  answered = false;
+  const q = quizQuestions[currentIndex];
+  const total = quizQuestions.length;
+
+  progressLabel.textContent = `Question ${currentIndex + 1} of ${total}`;
+  scoreLabel.textContent = `Score: ${score}`;
+  progressFill.style.width = `${(currentIndex / total) * 100}%`;
+  questionText.textContent = q.question;
+  feedbackBanner.className = "feedback-banner";
+  feedbackBanner.textContent = "";
+  nextBtn.style.display = "none";
+
+  optionsContainer.innerHTML = "";
+  Object.entries(q.options).forEach(([key, text]) => {
+    const btn = document.createElement("button");
+    btn.className = "option-button";
+    btn.innerHTML = `<span class="option-key"></span><span class="option-label"></span>`;
+    btn.querySelector(".option-key").textContent = key;
+    btn.querySelector(".option-label").textContent = text;
+    btn.addEventListener("click", () => selectAnswer(key));
+    optionsContainer.appendChild(btn);
+  });
+}
+
+function selectAnswer(selectedKey) {
+  if (answered) return;
+  answered = true;
+
+  const q = quizQuestions[currentIndex];
+  const isCorrect = selectedKey === q.correctAnswer;
+  if (isCorrect) score++;
+
+  [...optionsContainer.children].forEach(btn => {
+    const key = btn.querySelector(".option-key").textContent;
+    btn.disabled = true;
+    if (key === q.correctAnswer) btn.classList.add("correct");
+    else if (key === selectedKey) btn.classList.add("incorrect");
+  });
+
+  feedbackBanner.className = "feedback-banner " + (isCorrect ? "correct" : "incorrect");
+  feedbackBanner.textContent = isCorrect
+    ? "✅ Correct!"
+    : `❌ Incorrect. Correct answer was ${q.correctAnswer}: ${q.options[q.correctAnswer]}`;
+
+  scoreLabel.textContent = `Score: ${score}`;
+  progressFill.style.width = `${((currentIndex + 1) / quizQuestions.length) * 100}%`;
+  nextBtn.textContent = currentIndex + 1 < quizQuestions.length ? "Next Question →" : "See Results →";
+  nextBtn.style.display = "inline-block";
+}
+
+nextBtn.addEventListener("click", () => {
+  currentIndex++;
+  if (currentIndex < quizQuestions.length) {
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+// --- Results ---
+function showResults() {
+  const total = quizQuestions.length;
+  const percentage = total > 0 ? (score / total) * 100 : 0;
+
+  document.getElementById("results-score").textContent = `${score} / ${total}`;
+  document.getElementById("results-percentage").textContent = `${percentage.toFixed(2)}%`;
+
+  let verdict;
+  if (percentage >= 80) verdict = "Excellent work! You're looking sharp for that renewal! 💪";
+  else if (percentage >= 60) verdict = "Good job! Keep reviewing those concepts. 👍";
+  else verdict = "Keep studying! Focus on the areas you missed. You can do it! 📚";
+  document.getElementById("results-verdict").textContent = verdict;
+
+  showView("results");
+}
+</script>
+</body>
+</html>

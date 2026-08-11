@@ -1,8 +1,11 @@
+import os
 import random
 from flask import Flask, render_template, request, redirect, url_for, session
 
 app = Flask(__name__)
-app.secret_key = 'f5c3b01be85d21e436f4f40477f0bd8f593974dbf42ce32ed086234fe9d1f324' # Change this to something random and secret
+# Read from the environment in any real deploy; the dev-only fallback below
+# is not the value that was ever committed to this repo's git history.
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-only-insecure-key")
 
 # --- Quiz Questions Data (same as before) ---
 questions = [
