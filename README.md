@@ -1,6 +1,6 @@
-# Power BI Renewal Rumble
+# Quiz Arcade
 
-A practice quiz for Power BI certification concepts — DAX, Power Query, data modeling, the Power BI Service, and more. 15 multiple-choice questions, randomized order, scored at the end.
+Two practice quizzes in one app: Power BI certification concepts, and a "Systems & Habits" quiz on personal productivity frameworks. Timed questions, randomized order, a review screen, and per-quiz high scores.
 
 ![screenshot](assets/screenshots/powerbi-quiz.png)
 
@@ -8,16 +8,15 @@ A practice quiz for Power BI certification concepts — DAX, Power Query, data m
 
 **Live:** [https://kareembullard.github.io/powerbi-quiz/](https://kareembullard.github.io/powerbi-quiz/)
 
-A single-page app (`index.html`) — no install, no server, works straight from GitHub Pages. Same 15 questions, same correct answers, same scoring and tiered results messages as the original Flask version, ported 1:1 (verified with a full quiz simulation covering both a perfect-score run and an all-wrong run).
+A single-page app (`index.html`) — no install, no server, works straight from GitHub Pages.
 
-One deliberate UX improvement over the original: instead of showing last question's feedback banner at the top of the *next* question's page (a side-effect of how Flask sessions carried it forward), answering now shows correct/incorrect feedback immediately on the same question — the selected option and the actual correct option are both highlighted, then you click "Next Question" to continue. Same quiz, clearer flow.
-
-- 15 multiple-choice questions covering Power BI exam topics
-- Randomized question order each attempt (client-side shuffle)
-- Immediate answer feedback with correct/incorrect highlighting
-- Progress bar + running score
-- Tiered results messages (≥80% / ≥60% / below)
-- Topics: DAX functions, Power Query (Merge/Append), data modeling, cardinality, field parameters, sensitivity labels, workspace roles, time intelligence, schema design
+- **Two quizzes**, picked from a start-screen menu:
+  - **Power BI Renewal Rumble** (15 questions) — DAX, Power Query, data modeling, cardinality, field parameters, sensitivity labels, workspace roles, time intelligence, schema design. Same questions and answers as the original Flask app, ported 1:1.
+  - **Systems & Habits** (15 questions, new) — Values Ladder/Compass, Eisenhower Matrix, Pareto Principle, Wheel of Life, Habit Loop, Fogg Behavior Model, Tiny Habits, Accountability Ladder, GTD, Pomodoro, Seinfeld Strategy — drawn directly from my own "Guide to Building Life-Changing Systems" note.
+- **Per-question countdown timer**, using the `timeLimit` each question already carried (the original Flask app tracked this field but never enforced it — this version does: the timer bar turns red in the final 25%, and running out submits the question as unanswered).
+- **Review screen** after finishing — every question with your answer vs. the correct one, timeouts marked separately from wrong answers.
+- **Per-quiz high scores**, saved in your browser's `localStorage`.
+- Randomized question order each attempt (client-side shuffle), progress bar + running score, tiered results messages (≥80% / ≥60% / below).
 
 ## Run locally
 
@@ -25,7 +24,7 @@ Just open `index.html` in a browser — no build step, no server required.
 
 ## Flask version (legacy, still here)
 
-`app.py` + `app_config.py` + `templates/` — the original server-rendered version, using Flask sessions to track quiz state per visitor. Still functional locally:
+`app.py` + `app_config.py` + `templates/` — the original server-rendered version, using Flask sessions to track quiz state per visitor, single quiz only. Still functional locally:
 
 ```bash
 pip install flask
@@ -33,20 +32,22 @@ python app.py
 # Open http://localhost:5000
 ```
 
-Not deployed anywhere — `DEPLOY_NOTES.md` has notes on Render/PythonAnywhere/Railway if you ever want to run the server-rendered version live instead of the static one above. The static web app above is the easier path for day-to-day use — no server to keep running, no session store, and it's what's actually live on GitHub Pages.
+Not deployed anywhere — `DEPLOY_NOTES.md` has notes on Render/PythonAnywhere/Railway if you ever want to run the server-rendered version live instead of the static one above.
 
 ### Extending the question bank
 
-The Flask version's questions live in the `questions` list in `app.py`; the web app's live in the `QUESTIONS` array in `index.html`. Same shape in both:
+Each quiz lives as its own array in `index.html` (`POWERBI_QUESTIONS`, `SYSTEMS_QUESTIONS`), registered in the `QUIZZES` object. Same question shape as the Flask version:
 
-```python
+```js
 {
-    "question": "Your question here?",
-    "options": {"A": "...", "B": "...", "C": "...", "D": "..."},
-    "correct_answer": "B",
-    "time_limit": 30  # present for both, not enforced by either version yet
+  question: "Your question here?",
+  options: { A: "...", B: "...", C: "...", D: "..." },
+  correctAnswer: "B",
+  timeLimit: 30, // seconds, now enforced
 }
 ```
+
+Add a new array and a new entry in `QUIZZES` to add another quiz — the engine (timer, shuffle, scoring, review, high scores) is shared.
 
 ## About
 

@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Power BI Renewal Rumble</title>
-<meta name="description" content="A practice quiz for Power BI certification concepts — DAX, Power Query, data modeling, and the Power BI Service.">
+<title>Quiz Arcade</title>
+<meta name="description" content="Kareem Bullard's practice quizzes — Power BI certification concepts and personal systems & habits frameworks.">
 <style>
   :root {
     --bg: #f7f8fa; --surface: #ffffff; --border: #e2e5ea; --text: #1a1d23; --text-dim: #6b7280;
     --accent: #F2C811; --accent-text: #4a3b00; --accent-dim: #fdf3cf; --radius: 10px;
     --success: #16a34a; --success-dim: #dcfce7; --danger: #dc2626; --danger-dim: #fee2e2;
+    --link: #2563eb;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #0f1115; --surface: #181b21; --border: #2a2e37; --text: #e5e7eb; --text-dim: #9aa1ad; --accent: #F2C811; --accent-text: #241d00; --accent-dim: #3a3009; --success: #4ade80; --success-dim: #14361f; --danger: #f87171; --danger-dim: #3f1d1d; }
+    :root { --bg: #0f1115; --surface: #181b21; --border: #2a2e37; --text: #e5e7eb; --text-dim: #9aa1ad; --accent: #F2C811; --accent-text: #241d00; --accent-dim: #3a3009; --success: #4ade80; --success-dim: #14361f; --danger: #f87171; --danger-dim: #3f1d1d; --link: #60a5fa; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
@@ -21,16 +22,26 @@
   .view.active { display: block; }
 
   h1 { font-size: 1.7rem; margin: 0 0 .5rem; text-align: center; }
-  .sub { color: var(--text-dim); font-size: 1rem; text-align: center; margin: 0 0 2rem; }
+  .sub { color: var(--text-dim); font-size: 1rem; text-align: center; margin: 0 0 1.5rem; }
   .center { text-align: center; }
+
+  .quiz-cards { display: flex; flex-direction: column; gap: .9rem; margin-top: 1.5rem; }
+  .quiz-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem 1.3rem; text-align: left; cursor: pointer; }
+  .quiz-card:hover { border-color: var(--accent); }
+  .quiz-card .qc-title { font-size: 1.05rem; font-weight: 700; margin-bottom: .2rem; }
+  .quiz-card .qc-sub { font-size: .85rem; color: var(--text-dim); margin-bottom: .5rem; }
+  .quiz-card .qc-best { font-size: .78rem; color: var(--accent-text); background: var(--accent-dim); display: inline-block; padding: .15rem .6rem; border-radius: 999px; }
 
   .btn { padding: .75rem 1.6rem; border-radius: var(--radius); border: none; background: var(--accent); color: var(--accent-text); font-size: 1rem; font-weight: 700; cursor: pointer; }
   .btn:hover { filter: brightness(1.05); }
   .btn.secondary { background: transparent; color: var(--text-dim); border: 1px solid var(--border); font-weight: 600; }
 
-  .quiz-header { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; color: var(--text-dim); margin-bottom: 1rem; }
-  .progress-track { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 1.5rem; }
+  .quiz-header { display: flex; justify-content: space-between; align-items: center; font-size: .88rem; color: var(--text-dim); margin-bottom: .5rem; }
+  .progress-track { height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: .5rem; }
   .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width .25s ease; }
+  .timer-track { height: 4px; background: var(--border); border-radius: 999px; overflow: hidden; margin-bottom: 1.25rem; }
+  .timer-fill { height: 100%; background: var(--link); border-radius: 999px; transition: width 1s linear; }
+  .timer-fill.low { background: var(--danger); }
 
   .question-text { font-size: 1.2rem; font-weight: 600; margin: 0 0 1.25rem; }
   .options { display: flex; flex-direction: column; gap: .6rem; }
@@ -59,6 +70,15 @@
   .score-big { font-size: 2.2rem; font-weight: 800; margin: .5rem 0; }
   .percentage { font-size: 1.3rem; font-weight: 700; color: var(--accent-text); background: var(--accent-dim); display: inline-block; padding: .3rem 1rem; border-radius: 999px; margin: .5rem 0 1rem; }
   .verdict { font-size: 1rem; margin-bottom: 1.5rem; }
+  .results-actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+
+  .review-list { text-align: left; margin-top: 1.5rem; }
+  .review-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .8rem 1rem; margin-bottom: .6rem; }
+  .review-item .rq { font-weight: 600; font-size: .92rem; margin-bottom: .4rem; }
+  .review-item .ra { font-size: .84rem; margin: .15rem 0; }
+  .review-item .ra.correct { color: var(--success); }
+  .review-item .ra.incorrect { color: var(--danger); }
+  .review-item .ra.timeout { color: var(--text-dim); font-style: italic; }
 
   footer { margin-top: 2.5rem; text-align: center; font-size: .78rem; color: var(--text-dim); }
   footer a { color: var(--text-dim); }
@@ -68,9 +88,9 @@
 <div class="wrap">
 
   <div class="view active" id="view-start">
-    <h1>🚀 Power BI Renewal Rumble! 🚀</h1>
-    <p class="sub">Ready to test your knowledge?</p>
-    <div class="center"><button class="btn" id="start-btn">Start Quiz!</button></div>
+    <h1>🎮 Quiz Arcade</h1>
+    <p class="sub">Pick a quiz to test your knowledge.</p>
+    <div class="quiz-cards" id="quiz-cards"></div>
   </div>
 
   <div class="view" id="view-question">
@@ -79,6 +99,7 @@
       <span id="q-score-label">Score: 0</span>
     </div>
     <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
     <div class="question-text" id="question-text"></div>
     <div class="options" id="options-container"></div>
     <div class="feedback-banner" id="feedback-banner"></div>
@@ -88,28 +109,30 @@
   </div>
 
   <div class="view" id="view-results">
-    <h1>🎉 Quiz Complete! 🎉</h1>
+    <h1 id="results-title">🎉 Quiz Complete! 🎉</h1>
     <div class="center">
       <div class="score-big" id="results-score"></div>
       <div class="percentage" id="results-percentage"></div>
       <p class="verdict" id="results-verdict"></p>
-      <button class="btn" id="restart-btn">Play Again?</button>
+      <div class="results-actions">
+        <button class="btn" id="restart-btn">Play Again</button>
+        <button class="btn secondary" id="review-btn">Review Answers</button>
+        <button class="btn secondary" id="menu-btn">Back to Menu</button>
+      </div>
     </div>
+    <div class="review-list" id="review-list" style="display:none"></div>
   </div>
 
   <footer>
-    Source: <a href="https://github.com/kareembullard/powerbi-quiz" target="_blank" rel="noopener">powerbi-quiz</a>
+    Kareem Bullard's quiz arcade. Source: <a href="https://github.com/kareembullard/powerbi-quiz" target="_blank" rel="noopener">powerbi-quiz</a>
   </footer>
 </div>
 
 <script>
 // ---------------------------------------------------------------------
-// Question bank — ported 1:1 from app.py's `questions` list (15 items,
-// same text, same options, same correct answers). time_limit is kept
-// for fidelity but unused here, same as the original Flask app's own
-// "Basic web version won't enforce time limit strictly yet" note.
+// Power BI question bank — ported 1:1 from app.py's `questions` list.
 // ---------------------------------------------------------------------
-const QUESTIONS = [
+const POWERBI_QUESTIONS = [
   { question: "Which Power Query feature allows you to combine rows from two tables that have the same columns?", options: { A: "Merge Queries", B: "Append Queries", C: "Group By", D: "Transpose" }, correctAnswer: "B", timeLimit: 20 },
   { question: "In data modeling, what does 'Cardinality' refer to?", options: { A: "The number of columns in a table", B: "The direction of the relationship filter", C: "The uniqueness of values in related columns (e.g., 1-to-many, many-to-many)", D: "The DAX formulas used" }, correctAnswer: "C", timeLimit: 30 },
   { question: "Which DAX function is essential for changing the filter context within a calculation?", options: { A: "SUMX", B: "FILTER", C: "RELATED", D: "CALCULATE" }, correctAnswer: "D", timeLimit: 30 },
@@ -127,6 +150,34 @@ const QUESTIONS = [
   { question: "When optimizing a Power BI model, what is the generally recommended schema design?", options: { A: "Snowflake Schema", B: "Flat Table (One big table)", C: "Star Schema (Fact table surrounded by Dimension tables)", D: "Parent-Child Hierarchy" }, correctAnswer: "C", timeLimit: 40 },
 ];
 
+// ---------------------------------------------------------------------
+// Systems & Habits question bank — drawn from my own
+// "Guide to Building Life-Changing Systems" note (frameworks, terms,
+// and definitions section). New quiz, same engine.
+// ---------------------------------------------------------------------
+const SYSTEMS_QUESTIONS = [
+  { question: "What is 'Systems Thinking' as defined in this framework?", options: { A: "A method for setting SMART goals faster", B: "A holistic approach to personal development that emphasizes how habits, routines, and values interact within a larger whole", C: "A financial planning technique", D: "A time-blocking calendar method" }, correctAnswer: "B", timeLimit: 30 },
+  { question: "What is the 'Goal Trap'?", options: { A: "Setting too many goals at once", B: "An unproductive cycle of chasing goals that leads to dissatisfaction and abandoned resolutions from over-focusing on outcomes", C: "A trap where goals conflict with company policy", D: "Forgetting to write goals down" }, correctAnswer: "B", timeLimit: 30 },
+  { question: "The Values Ladder framework arranges values in what order?", options: { A: "Alphabetically", B: "By how recently they were adopted", C: "Hierarchically, with core non-negotiable values at the top rung", D: "Randomly, to avoid bias" }, correctAnswer: "C", timeLimit: 25 },
+  { question: "In the Values Compass framework, which direction represents 'Learning & Innovation'?", options: { A: "North", B: "South", C: "East", D: "West" }, correctAnswer: "A", timeLimit: 20 },
+  { question: "The Eisenhower Matrix categorizes tasks along which two dimensions?", options: { A: "Cost and Time", B: "Urgency and Importance", C: "Difficulty and Reward", D: "Effort and Enjoyment" }, correctAnswer: "B", timeLimit: 20 },
+  { question: "The Pareto Principle (80/20 Rule) suggests what?", options: { A: "About 80% of results come from roughly 20% of causes or efforts", B: "You should work 80 hours to get 20% more output", C: "20% of tasks should be delegated, 80% completed personally", D: "Goals should be revisited every 80 days" }, correctAnswer: "A", timeLimit: 25 },
+  { question: "What is the 'Wheel of Life' used for?", options: { A: "Tracking daily calorie intake", B: "A visual assessment of life satisfaction across domains like health, career, and relationships", C: "Scheduling weekly meetings", D: "Ranking friends by closeness" }, correctAnswer: "B", timeLimit: 25 },
+  { question: "What are the four stages of the 'Habit Loop'?", options: { A: "Plan, Do, Check, Act", B: "Cue, Craving, Response, Reward", C: "Start, Middle, End, Review", D: "Trigger, Task, Time, Tally" }, correctAnswer: "B", timeLimit: 25 },
+  { question: "The Fogg Behavior Model (B=MAP) states that for a behavior to occur, which three elements must converge?", options: { A: "Money, Ability, Planning", B: "Motivation, Ability, Prompt", C: "Motivation, Accountability, Persistence", D: "Mindset, Action, Progress" }, correctAnswer: "B", timeLimit: 30 },
+  { question: "The Tiny Habits Method emphasizes what approach to building new habits?", options: { A: "Starting with incredibly small, easy-to-achieve actions and gradually increasing difficulty", B: "Committing to a 90-day intensive challenge immediately", C: "Only forming one habit per year", D: "Using financial penalties for missed days" }, correctAnswer: "A", timeLimit: 25 },
+  { question: "What does the 'Accountability Ladder' describe?", options: { A: "A ranking of the most important goals", B: "Different levels of accountability, from self-accountability up to coach/mentor accountability", C: "A punishment escalation system", D: "Career promotion steps" }, correctAnswer: "B", timeLimit: 25 },
+  { question: "The GTD (Getting Things Done) method's five-step process includes Capture, Clarify, Organize, Reflect, and what else?", options: { A: "Engage", B: "Escalate", C: "Eliminate", D: "Evaluate" }, correctAnswer: "A", timeLimit: 25 },
+  { question: "A standard Pomodoro work interval is typically how long, before a short break?", options: { A: "10 minutes", B: "25 minutes", C: "45 minutes", D: "60 minutes" }, correctAnswer: "B", timeLimit: 15 },
+  { question: "The 'Seinfeld Strategy' (Don't Break the Chain) builds consistency by doing what?", options: { A: "Rewarding yourself only after 100 days", B: "Visually marking progress — like an X on a calendar — for each day a task is completed", C: "Watching a sitcom episode as a reward", D: "Publicly announcing goals on social media" }, correctAnswer: "B", timeLimit: 25 },
+  { question: "According to this framework's core philosophy, what drives long-term success more effectively than goal-setting alone?", options: { A: "Building robust systems of habits and routines", B: "Setting more ambitious, specific goals", C: "Increasing willpower through discipline training", D: "Hiring an accountability coach immediately" }, correctAnswer: "A", timeLimit: 30 },
+];
+
+const QUIZZES = {
+  powerbi: { id: "powerbi", title: "Power BI Renewal Rumble", sub: "DAX, Power Query, data modeling, and the Power BI Service.", questions: POWERBI_QUESTIONS },
+  systems: { id: "systems", title: "Systems & Habits", sub: "Values frameworks, habit formation, accountability, and productivity systems.", questions: SYSTEMS_QUESTIONS },
+};
+
 function shuffle(arr) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
@@ -136,11 +187,29 @@ function shuffle(arr) {
   return a;
 }
 
+// --- High scores ---
+const SCORES_KEY = "powerbi-quiz:highscores";
+function loadHighScores() {
+  try { return JSON.parse(localStorage.getItem(SCORES_KEY)) || {}; } catch { return {}; }
+}
+function saveHighScore(quizId, percentage) {
+  const all = loadHighScores();
+  const best = all[quizId] || 0;
+  if (percentage > best) { all[quizId] = percentage; localStorage.setItem(SCORES_KEY, JSON.stringify(all)); }
+}
+function getHighScore(quizId) {
+  return loadHighScores()[quizId] || null;
+}
+
 // --- State ---
+let activeQuiz = null;
 let quizQuestions = [];
 let currentIndex = 0;
 let score = 0;
 let answered = false;
+let timerInterval = null;
+let timeRemaining = 0;
+let history = []; // { question, options, correctAnswer, selectedKey|null, timedOut }
 
 // --- Views ---
 const views = {
@@ -153,14 +222,36 @@ function showView(name) {
   views[name].classList.add("active");
 }
 
-// --- Start ---
-document.getElementById("start-btn").addEventListener("click", startQuiz);
-document.getElementById("restart-btn").addEventListener("click", startQuiz);
+// --- Start / menu ---
+function renderQuizCards() {
+  const container = document.getElementById("quiz-cards");
+  container.innerHTML = "";
+  Object.values(QUIZZES).forEach(q => {
+    const card = document.createElement("div");
+    card.className = "quiz-card";
+    const best = getHighScore(q.id);
+    card.innerHTML = `
+      <div class="qc-title"></div>
+      <div class="qc-sub"></div>
+      ${best !== null ? `<span class="qc-best">Best: ${best.toFixed(0)}%</span>` : ""}
+    `;
+    card.querySelector(".qc-title").textContent = `${q.title} (${q.questions.length} questions)`;
+    card.querySelector(".qc-sub").textContent = q.sub;
+    card.addEventListener("click", () => startQuiz(q.id));
+    container.appendChild(card);
+  });
+}
+renderQuizCards();
 
-function startQuiz() {
-  quizQuestions = shuffle(QUESTIONS);
+document.getElementById("restart-btn").addEventListener("click", () => startQuiz(activeQuiz.id));
+document.getElementById("menu-btn").addEventListener("click", () => { renderQuizCards(); showView("start"); });
+
+function startQuiz(quizId) {
+  activeQuiz = QUIZZES[quizId];
+  quizQuestions = shuffle(activeQuiz.questions);
   currentIndex = 0;
   score = 0;
+  history = [];
   showView("question");
   renderQuestion();
 }
@@ -169,6 +260,7 @@ function startQuiz() {
 const progressLabel = document.getElementById("q-progress-label");
 const scoreLabel = document.getElementById("q-score-label");
 const progressFill = document.getElementById("progress-fill");
+const timerFill = document.getElementById("timer-fill");
 const questionText = document.getElementById("question-text");
 const optionsContainer = document.getElementById("options-container");
 const feedbackBanner = document.getElementById("feedback-banner");
@@ -197,15 +289,37 @@ function renderQuestion() {
     btn.addEventListener("click", () => selectAnswer(key));
     optionsContainer.appendChild(btn);
   });
+
+  startTimer(q.timeLimit || 30);
 }
 
-function selectAnswer(selectedKey) {
+function startTimer(limitSeconds) {
+  clearInterval(timerInterval);
+  timeRemaining = limitSeconds;
+  timerFill.classList.remove("low");
+  timerFill.style.width = "100%";
+  timerInterval = setInterval(() => {
+    timeRemaining -= 1;
+    const pct = Math.max(0, (timeRemaining / limitSeconds) * 100);
+    timerFill.style.width = pct + "%";
+    if (pct <= 25) timerFill.classList.add("low");
+    if (timeRemaining <= 0) {
+      clearInterval(timerInterval);
+      if (!answered) selectAnswer(null, true);
+    }
+  }, 1000);
+}
+
+function selectAnswer(selectedKey, timedOut) {
   if (answered) return;
   answered = true;
+  clearInterval(timerInterval);
 
   const q = quizQuestions[currentIndex];
   const isCorrect = selectedKey === q.correctAnswer;
   if (isCorrect) score++;
+
+  history.push({ question: q.question, options: q.options, correctAnswer: q.correctAnswer, selectedKey, timedOut: !!timedOut });
 
   [...optionsContainer.children].forEach(btn => {
     const key = btn.querySelector(".option-key").textContent;
@@ -215,9 +329,11 @@ function selectAnswer(selectedKey) {
   });
 
   feedbackBanner.className = "feedback-banner " + (isCorrect ? "correct" : "incorrect");
-  feedbackBanner.textContent = isCorrect
-    ? "✅ Correct!"
-    : `❌ Incorrect. Correct answer was ${q.correctAnswer}: ${q.options[q.correctAnswer]}`;
+  feedbackBanner.textContent = timedOut
+    ? `⏱️ Time's up! Correct answer was ${q.correctAnswer}: ${q.options[q.correctAnswer]}`
+    : isCorrect
+      ? "✅ Correct!"
+      : `❌ Incorrect. Correct answer was ${q.correctAnswer}: ${q.options[q.correctAnswer]}`;
 
   scoreLabel.textContent = `Score: ${score}`;
   progressFill.style.width = `${((currentIndex + 1) / quizQuestions.length) * 100}%`;
@@ -239,17 +355,44 @@ function showResults() {
   const total = quizQuestions.length;
   const percentage = total > 0 ? (score / total) * 100 : 0;
 
+  document.getElementById("results-title").textContent = `🎉 ${activeQuiz.title} Complete! 🎉`;
   document.getElementById("results-score").textContent = `${score} / ${total}`;
   document.getElementById("results-percentage").textContent = `${percentage.toFixed(2)}%`;
 
   let verdict;
-  if (percentage >= 80) verdict = "Excellent work! You're looking sharp for that renewal! 💪";
+  if (percentage >= 80) verdict = "Excellent work! You're looking sharp! 💪";
   else if (percentage >= 60) verdict = "Good job! Keep reviewing those concepts. 👍";
   else verdict = "Keep studying! Focus on the areas you missed. You can do it! 📚";
   document.getElementById("results-verdict").textContent = verdict;
 
+  saveHighScore(activeQuiz.id, percentage);
+
+  document.getElementById("review-list").style.display = "none";
+  document.getElementById("review-btn").textContent = "Review Answers";
   showView("results");
 }
+
+document.getElementById("review-btn").addEventListener("click", () => {
+  const listEl = document.getElementById("review-list");
+  const showing = listEl.style.display !== "none";
+  if (showing) { listEl.style.display = "none"; document.getElementById("review-btn").textContent = "Review Answers"; return; }
+
+  listEl.innerHTML = "";
+  history.forEach((h, i) => {
+    const div = document.createElement("div");
+    div.className = "review-item";
+    const yourAnswerText = h.timedOut ? "No answer (time ran out)" : `${h.selectedKey}: ${h.options[h.selectedKey]}`;
+    const statusClass = h.timedOut ? "timeout" : (h.selectedKey === h.correctAnswer ? "correct" : "incorrect");
+    div.innerHTML = `
+      <div class="rq">${i + 1}. ${h.question}</div>
+      <div class="ra ${statusClass}">Your answer: ${yourAnswerText}</div>
+      ${h.selectedKey !== h.correctAnswer ? `<div class="ra correct">Correct answer: ${h.correctAnswer}: ${h.options[h.correctAnswer]}</div>` : ""}
+    `;
+    listEl.appendChild(div);
+  });
+  listEl.style.display = "block";
+  document.getElementById("review-btn").textContent = "Hide Review";
+});
 </script>
 </body>
 </html>
